@@ -4,17 +4,32 @@
   -observe 6 waterfowl
 
 -Mammals
-
+  -observe 10 mammals
+    -observe 3 squirrels
+    -observe 3 Carnivora
+    -observe a deer
 
 -herps
   -observe 4 amphibians
-  -
+    -observe 3 frogs
+    -observe a salamander
+  -observe 2 reptiles
+    -observe a snake
+    -observe a turtle
+
+
 
 -invertebrates
   -observe a mid winter boreus
+  -observe 4 crustaceans
+  -observe 5 bees/wasps
+  -observe 2 moths
+  
 
 -plants
-  -obser
+  -observe 6 conifers
+  -oberve 6 deciduous trees
+  -
 
 -misc
   -observe 5 dead things
