@@ -1,85 +1,69 @@
-// This is the file you edit to set up your achievements.
-//
-// projectId:     the project's slug, which is the last part of its iNaturalist address.
-//                inaturalist.org/projects/my-project-name -> "my-project-name"
-// type:          "observations" counts observations, "species" counts different species
-// goal:          how many it takes to earn the achievement
-// taxonId:       (optional) only count one group. 3 = birds, 47126 = plants,
-//                47158 = insects, 47170 = fungi. Other ids are in a taxon page's address.
-// researchGrade: (optional) set to true to only count research grade observations
-
 const siteTitle = "wlc BioBlitz Achievements";
+const P = "wlc-f26-bioblitz";
+
+// Deciduous trees: edit this list freely (genus names)
+const deciduousGenera = [
+  "Acer", "Quercus", "Betula", "Populus", "Fraxinus", "Ulmus", "Tilia", "Fagus",
+  "Salix", "Carya", "Juglans", "Prunus", "Ostrya", "Carpinus", "Celtis",
+  "Platanus", "Robinia", "Gleditsia", "Aesculus", "Liriodendron", "Larix",
+  "Taxodium", "Sorbus", "Malus", "Amelanchier", "Nyssa", "Catalpa",
+  "Gymnocladus", "Ginkgo", "Morus", "Alnus", "Crataegus"
+];
 
 const achievements = [
-  {
-    name: "first Steps",
-    description: "Add your first observation to the project.",
-    projectId: "wlc-f26-bioblitz",
-    type: "observations",
-    goal: 1,
-    image: "images/woodfrog.png",
-  },
-  {
-    name: "regular",
-    description: "Add 25 observations to the project.",
-    projectId: "wlc-f26-bioblitz",
-    type: "observations",
-    goal: 25
-  },
-  {
-    name: "species Collector",
-    description: "Find 10 different species.",
-    projectId: "wlc-f26-bioblitz",
-    type: "species",
-    goal: 10
-  },
-  {
-    name: "Bird Watcher",
-    description: "Find 5 different kinds of birds.",
-    projectId: "wlc-f26-bioblitz",
-    type: "species",
-    goal: 5,
-    taxonId: 3
-  },
-  {
-    name: "verified",
-    description: "Get 10 research grade observations.",
-    projectId: "wlc-f26-bioblitz",
-    type: "observations",
-    goal: 10,
-    researchGrade: true
-  },
-  {
-    name: "true birder",
-    description: "Get 25 research grade bird observations.",
-    projectId: "wlc-f26-bioblitz",
-    type: "observations",
-    goal: 25,
-    researchGrade: true,
-    taxonId: 3
-  },
-  {
-    name: "master baiter",
-    description: "Observe 15 different fish species.",
-    projectId: "wlc-f26-bioblitz",
-    type: "species",
-    goal: 15,
-    taxonId: 47178
-  },
-  {
-    name: "fiwi",
-    description: "become fiwi_bird.",
-    projectId: "wlc-f26-bioblitz",
-    type: "observations",
-    goal: 4000,
-    image: "images/woodfrog.png"
-  },  
-  {
-    name: "test again",
-    description: "ᓚᘏᗢ",
-    projectId: "wlc-f26-bioblitz",
-    type: "observations",
-    goal: 100,
-    image: "images/woodfrog.png"
-  }
+  // ---------- AVES ----------
+  { name: "Not a Canada Goose", description: "Observe a goose that isn't Branta canadensis.",
+    projectId: P, type: "observations", goal: 1,
+    taxa: ["Anser", "Branta"], excludeTaxa: ["Branta canadensis"] },
+  { name: "Bird Brain", description: "Observe 25 species of birds.",
+    projectId: P, type: "species", goal: 25, taxonId: 3 },
+  { name: "Waterfowl Watcher", description: "Observe 6 waterfowl species.",
+    projectId: P, type: "species", goal: 6, taxonId: 6912 },
+
+  // ---------- MAMMALS ----------
+  { name: "Mammal Maven", description: "Observe 10 mammal species.",
+    projectId: P, type: "species", goal: 10, taxa: ["Mammalia"] },
+  { name: "Nut Hoarder", description: "Observe 3 squirrels.",
+    projectId: P, type: "species", goal: 3, taxa: ["Sciuridae"] },
+  { name: "Carnivore Club", description: "Observe 3 Carnivora.",
+    projectId: P, type: "species", goal: 3, taxa: ["Carnivora"] },
+  { name: "Oh Deer", description: "Observe a deer.",
+    projectId: P, type: "observations", goal: 1, taxa: ["Cervidae"] },
+
+  // ---------- HERPS ----------
+  { name: "Amphibian Ambassador", description: "Observe 4 amphibians.",
+    projectId: P, type: "species", goal: 4, taxa: ["Amphibia"] },
+  { name: "Ribbit", description: "Observe 3 frogs.",
+    projectId: P, type: "species", goal: 3, taxa: ["Anura"] },
+  { name: "Sal", description: "Observe a salamander.",
+    projectId: P, type: "observations", goal: 1, taxa: ["Caudata"] },
+  { name: "Reptile Ranger", description: "Observe 2 reptiles.",
+    projectId: P, type: "species", goal: 2, taxa: ["Reptilia"] },
+  { name: "Snake!", description: "Observe a snake.",
+    projectId: P, type: "observations", goal: 1, taxa: ["Serpentes"] },
+  { name: "Turtle Power", description: "Observe a turtle.",
+    projectId: P, type: "observations", goal: 1, taxa: ["Testudines"] },
+
+  // ---------- INVERTEBRATES ----------
+  { name: "Snow Flea Hunter", description: "Observe a mid-winter Boreus (snow scorpionfly).",
+    projectId: P, type: "observations", goal: 1, taxonId: 173350 },
+  { name: "Crusty", description: "Observe 4 crustaceans.",
+    projectId: P, type: "species", goal: 4, taxa: ["Crustacea"] },
+  { name: "Buzz Buzz", description: "Observe 5 bees/wasps.",
+    projectId: P, type: "species", goal: 5,
+    taxa: ["Hymenoptera"], excludeTaxa: ["Formicidae"] },
+  { name: "Moth to a Flame", description: "Observe 2 moths.",
+    projectId: P, type: "species", goal: 2,
+    taxa: ["Lepidoptera"], excludeTaxa: ["Papilionoidea"] },
+
+  // ---------- PLANTS ----------
+  { name: "Needle Nerd", description: "Observe 6 conifers.",
+    projectId: P, type: "species", goal: 6, taxa: ["Pinopsida"] },
+  { name: "Leaf Peeper", description: "Observe 6 deciduous trees.",
+    projectId: P, type: "species", goal: 6, taxa: deciduousGenera },
+
+  // ---------- MISC ----------
+  { name: "Death Becomes You", description: "Observe 5 dead things.",
+    projectId: P, type: "observations", goal: 5,
+    annotation: { term: "Alive or Dead", value: "Dead" } }
 ];
