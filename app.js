@@ -1,35 +1,49 @@
-const apiUrl = "https://api.inaturalist.org/v1";
+// ---- name lookups (cached so each name is only fetched once) ----
+const taxonCache = {};
+const annotationCache = {};
 
-const form = document.getElementById("user-form");
-const input = document.getElementById("username");
-const message = document.getElementById("message");
-const results = document.getElementById("results");
-
-document.getElementById("site-title").textContent = siteTitle;
-document.title = siteTitle;
-
-form.addEventListener("submit", function (event) {
-  event.preventDefault();
-  const username = input.value.trim();
-  if (username) {
-    showAchievements(username);
+function findTaxonId(name) {
+  if (!taxonCache[name]) {
+    taxonCache[name] = (async function () {
+      const response = await fetch(apiUrl + "/taxa?is_active=true&per_page=30&q=" + encodeURIComponent(name));
+      const data = await response.json();
+      const match = data.results.find(function (t) {
+        return t.name.toLowerCase() === name.toLowerCase();
+      });
+      if (!match) {
+        throw new Error("Couldn't find a taxon called \"" + name + "\" on iNaturalist. Check the spelling in achievements.js.");
+      }
+      return match.id;
+    })();
   }
-});
-
-// Lets you share a link like yoursite.onrender.com/?user=someusername
-const urlParams = new URLSearchParams(window.location.search);
-if (urlParams.get("user")) {
-  input.value = urlParams.get("user");
-  showAchievements(input.value);
+  return taxonCache[name];
 }
 
-// Looks for an iNaturalist user whose login matches what was typed
-async function findUser(username) {
-  const response = await fetch(apiUrl + "/users/autocomplete?q=" + encodeURIComponent(username));
-  const data = await response.json();
-  return data.results.find(function (user) {
-    return user.login.toLowerCase() === username.toLowerCase();
-  });
+function findAnnotation(termLabel, valueLabel) {
+  const key = termLabel + "|" + valueLabel;
+  if (!annotationCache[key]) {
+    annotationCache[key] = (async function () {
+      const response = await fetch(apiUrl + "/controlled_terms");
+      const data = await response.json();
+      const term = data.results.find(function (t) {
+        return t.label.toLowerCase() === termLabel.toLowerCase();
+      });
+      const value = term && term.values.find(function (v) {
+        return v.label.toLowerCase() === valueLabel.toLowerCase();
+      });
+      if (!value) {
+        throw new Error("Couldn't find the annotation \"" + termLabel + " = " + valueLabel + "\".");
+      }
+      return { termId: term.id, valueId: value.id };
+    })();
+  }
+  return annotationCache[key];
+}
+
+// turns a mix of ids and names into a comma-separated list of ids
+async function toTaxonList(ids, names) {
+  const fromNames = await Promise.all((names || []).map(findTaxonId));
+  return (ids || []).concat(fromNames).join(",");
 }
 
 // Asks iNaturalist how many observations (or species) this user has for one achievement
@@ -39,9 +53,26 @@ async function getCount(achievement, userLogin) {
     project_id: achievement.projectId,
     per_page: 1
   });
-  if (achievement.taxonId) {
-    params.set("taxon_id", achievement.taxonId);
+
+  const include = await toTaxonList(
+    achievement.taxonId ? [achievement.taxonId] : [],
+    achievement.taxa
+  );
+  if (include) {
+    params.set("taxon_id", include);
   }
+
+  const exclude = await toTaxonList([], achievement.excludeTaxa);
+  if (exclude) {
+    params.set("without_taxon_id", exclude);
+  }
+
+  if (achievement.annotation) {
+    const a = await findAnnotation(achievement.annotation.term, achievement.annotation.value);
+    params.set("term_id", a.termId);
+    params.set("term_value_id", a.valueId);
+  }
+
   if (achievement.researchGrade) {
     params.set("quality_grade", "research");
   }
@@ -57,57 +88,4 @@ async function getCount(achievement, userLogin) {
   }
   const data = await response.json();
   return data.total_results;
-}
-
-function makeCard(achievement, count, done) {
-  const shown = Math.min(count, achievement.goal);
-  const percent = Math.round((shown / achievement.goal) * 100);
-
-  const card = document.createElement("div");
-  card.className = done ? "card done" : "card";
-  let imageHtml = "";
-  if (achievement.image) {
-    // if the file is missing, the onerror part just removes the broken image
-    imageHtml = '<img src="' + achievement.image + '" alt="" onerror="this.remove()">';
-  }
-
-  card.innerHTML =
-    imageHtml +
-    "<h3>" + achievement.name + "</h3>" +
-    "<p>" + achievement.description + "</p>" +
-    '<div class="bar"><div class="fill" style="width: ' + percent + '%"></div></div>' +
-    "<small>" + (done ? "Completed" : shown + " of " + achievement.goal) + "</small>";
-  return card;
-}
-
-async function showAchievements(username) {
-  results.innerHTML = "";
-  message.textContent = "Looking up " + username + "...";
-
-  try {
-    const user = await findUser(username);
-    if (!user) {
-      message.textContent = "There's no iNaturalist user called " + username + ". Check the spelling and try again.";
-      return;
-    }
-
-    // check every achievement at the same time so it loads faster
-    const counts = await Promise.all(achievements.map(function (achievement) {
-      return getCount(achievement, user.login);
-    }));
-
-    let completed = 0;
-    achievements.forEach(function (achievement, i) {
-      const done = counts[i] >= achievement.goal;
-      if (done) {
-        completed++;
-      }
-      results.appendChild(makeCard(achievement, counts[i], done));
-    });
-
-    message.textContent = user.login + " has completed " + completed + " of " + achievements.length + " achievements.";
-  } catch (error) {
-    console.log(error);
-    message.textContent = "Something went wrong: " + error.message;
-  }
 }
