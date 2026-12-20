@@ -1,5 +1,10 @@
 const apiUrl = "https://api.inaturalist.org/v1";
 
+// With 60+ achievements there are 60+ requests per lookup, and iNaturalist asks apps to stay
+// at roughly one request per second. Raise these if it feels slow, lower them if you see rate-limit errors.
+const MAX_AT_ONCE = 2;          // how many requests run at the same time
+const DELAY_BETWEEN_MS = 700;   // pause after each request
+
 const form = document.getElementById("user-form");
 const input = document.getElementById("username");
 const message = document.getElementById("message");
@@ -29,7 +34,7 @@ const sleep = function (ms) {
 
 // fetch that waits and retries if iNaturalist says "slow down"
 async function politeFetch(url) {
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 5; attempt++) {
     const response = await fetch(url);
     if (response.status !== 429) {
       return response;
@@ -117,8 +122,49 @@ function makeCard(achievement, count, done) {
   return card;
 }
 
+// One titled section holding all the cards for a category
+function makeCategory(name, description, items) {
+  const earned = items.filter(function (item) { return item.done; }).length;
+
+  const section = document.createElement("section");
+  section.className = earned === items.length ? "category complete" : "category";
+
+  const head = document.createElement("div");
+  head.className = "category-head";
+  const title = document.createElement("h2");
+  title.textContent = name;
+  const tally = document.createElement("span");
+  tally.className = "category-count";
+  tally.textContent = earned + " of " + items.length;
+  head.appendChild(title);
+  head.appendChild(tally);
+  section.appendChild(head);
+
+  if (description) {
+    const blurb = document.createElement("p");
+    blurb.className = "category-desc";
+    blurb.textContent = description;
+    section.appendChild(blurb);
+  }
+
+  const cards = document.createElement("div");
+  cards.className = "cards";
+  items.forEach(function (item) {
+    cards.appendChild(makeCard(item.achievement, item.count, item.done));
+  });
+  section.appendChild(cards);
+  return section;
+}
+
 async function showAchievements(username) {
   results.innerHTML = "";
+
+  // achievements.js lists any taxa that still have an ID of 0
+  if (missingIds.length) {
+    message.textContent = "Some taxon IDs are still missing in achievements.js: " + missingIds.join(", ") + ". Open find-ids.html to look them up.";
+    return;
+  }
+
   message.textContent = "Looking up " + username + "...";
 
   try {
@@ -130,20 +176,43 @@ async function showAchievements(username) {
 
     // check achievements a few at a time so iNaturalist doesn't throttle us
     let checked = 0;
-    const counts = await limitedMap(achievements, 3, async function (achievement) {
+    const counts = await limitedMap(achievements, MAX_AT_ONCE, async function (achievement) {
       const c = await getCount(achievement, user.login);
       checked++;
       message.textContent = "Checking achievements... " + checked + " of " + achievements.length;
+      await sleep(DELAY_BETWEEN_MS);
       return c;
     });
 
+    // sort the achievements into their categories
     let completed = 0;
+    const groups = {};
     achievements.forEach(function (achievement, i) {
       const done = counts[i] >= achievement.goal;
       if (done) {
         completed++;
       }
-      results.appendChild(makeCard(achievement, counts[i], done));
+      const name = achievement.category || "Other";
+      if (!groups[name]) {
+        groups[name] = [];
+      }
+      groups[name].push({ achievement: achievement, count: counts[i], done: done });
+    });
+
+    // show categories in the order listed in achievements.js, then anything left over
+    const order = categories.map(function (c) { return c.name; });
+    Object.keys(groups).forEach(function (name) {
+      if (order.indexOf(name) === -1) {
+        order.push(name);
+      }
+    });
+
+    order.forEach(function (name) {
+      if (!groups[name]) {
+        return;
+      }
+      const info = categories.find(function (c) { return c.name === name; });
+      results.appendChild(makeCategory(name, info ? info.description : "", groups[name]));
     });
 
     message.textContent = user.login + " has completed " + completed + " of " + achievements.length + " achievements.";
