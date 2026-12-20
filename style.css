@@ -74,7 +74,12 @@ main {
   font-weight: 600;
 }
 
+/* #results now holds one section per category; the card grid lives in .cards below */
 #results {
+  display: block;
+}
+
+.cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 16px;
@@ -152,4 +157,43 @@ footer {
 
 .card.done img {
   border: 3px solid #f2c94c;
+}
+
+/* category sections */
+.category {
+  margin-bottom: 36px;
+}
+
+.category-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 2px solid #1d4d36;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+
+.category-head h2 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 1.4rem;
+  color: #1d4d36;
+}
+
+.category-count {
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.category-desc {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+}
+
+/* a finished category gets a check mark */
+.category.complete .category-head h2::after {
+  content: " \2713";
+  color: #b8860b;
 }
