@@ -56,18 +56,115 @@ const IDS = {
   "_dead": {
     "termId": 17,
     "valueId": 19
-  }
+  },
+//from list
+  "Pandion haliaetus": 116999,  // Osprey
+  "Procyon lotor": 41663,  // Common Raccoon
+  "Pyrrharctia isabella": 59675,  // Isabella Tiger Moth
+  "Lithobates sylvaticus": 66012,  // Wood Frog
+  "Pseudacris crucifer": 24268,  // Spring Peeper
+  "Turdus migratorius": 12727,  // American Robin
+  "Agelaius phoeniceus": 9744,  // Red-winged Blackbird
+  "Quiscalus quiscula": 9602,  // Common Grackle
+  "Molothrus ater": 10373,  // Brown-headed Cowbird
+  "Charadrius vociferus": 4793,  // Killdeer
+  "Sayornis phoebe": 17008,  // Eastern Phoebe
+  "Cathartes aura": 4756,  // Turkey Vulture
+  "Tussilago farfara": 56222,  // colt's-foot
+  "Marmota monax": 46095,  // Groundhog
+  "Phragmites australis": 64237,  // common reed
+  "Alliaria petiolata": 56061,  // garlic mustard
+  "Rhamnus cathartica": 54811,  // common buckthorn
+  "Lythrum salicaria": 61321,  // purple loosestrife
+  "Harmonia axyridis": 48484,  // Asian Lady Beetle
+  "Mantis religiosa": 53905,  // European Mantis
+  "Lymantria dispar": 47802,  // Spongy Moth
+  "Popillia japonica": 67760,  // Japanese Beetle
+
+  // >>> Fill later
+  "Picidae": 17599,
+  "Corvidae": 7823,
+  "Passerellidae": 559248,
+  "Accipitridae": 0,
+  "Falconidae": 0,
+  "Cathartidae": 0,
+  "Mergus": 0,
+  "Lophodytes": 0,
+  "Cygnus": 0,
+  "Strigiformes": 0,
+  "Mephitis mephitis": 0,
+  "Didelphis virginiana": 0,
+  "Canis latrans": 0,
+  "Erethizon dorsatum": 0,
+  "Rodentia": 0,
+  "Actinopterygii": 0,
+  "Hesperiidae": 0,
+  "Oniscidea": 0,
+  "Myriapoda": 0,
+  "Araneae": 0,
+  "Coleoptera": 0,
+  "Mollusca": 0,
+  "Odonata": 0,
+  "Polypodiopsida": 0,
+  "Lecanoromycetes": 0,
+  "Arthoniomycetes": 0,
+  "Bryophyta": 0,
+  "Marchantiophyta": 0,
+  "Fungi": 0,
+  "Polyporales": 0,
+  "Hymenochaetales": 0,
+  "Myxogastria": 0,
+  "Photinus corruscus": 0,
+  "Prenolepis imparis": 0,
+  "Allocapnia": 0,
+  "Collembola": 0,
+  "Eubranchipus bundyi": 0,
+  "Ambystoma": 0,
+  "Scolopax minor": 0,
+  "Antigone canadensis": 0,
+  "Galanthus": 0,
+  "Crocus": 0,
+  "Scilla": 0,
+  "Corydalis": 0,
+  "Lamium purpureum": 0,
+  "Eurosta solidaginis": 0,
+  "Aceria fraxiniflora": 0,
+  "Neuroterus saltarius": 0,
+  "Rhopalomyia solidaginis": 0,
+  "Urophora cardui": 0,
+  "Hamamelistes spinosus": 0,
+  "Pemphigus populitransversus": 0,
+  "Rabdophaga rigidae": 0,
+  "Rabdophaga salicisbrassicoides": 0,
+  "Adelges abietis": 0,
+  "Rhytisma acerinum": 0,
+  "Apiosporina morbosa": 0,
+  "Cryptococcus fagisuga": 0,
+  "Neonectria faginata": 0,
+  "Agrilus planipennis": 0,
+  "Berberis thunbergii": 0,
+  "Dreissena polymorpha": 0,
+  "Halyomorpha halys": 0,
 };
 
-const siteTitle = "wlc BioBlitz Achievements";
-const P = "wlc-f26-bioblitz";
+const siteTitle = "WLC BioBlitz Achievements";
+const P = "wlc-f26-bioblitz";  //  CHANGE TO NEW PROJECT  DO NOT FORGET
 
-// turns names into IDs, and shows a clear error if one is missing
+// Names of taxa that still have an ID of missing
+const missingIds = [];
+
+// names into id
 function ids() {
-  return Array.prototype.map.call(arguments, function (n) {
-    if (!IDS[n]) { throw new Error("No ID for " + n + " in IDS."); }
-    return IDS[n];
+  const found = [];
+  Array.prototype.forEach.call(arguments, function (n) {
+    if (!(n in IDS)) { throw new Error("No ID for " + n + " in IDS."); }
+    if (!IDS[n]) {
+      if (missingIds.indexOf(n) === -1) { missingIds.push(n); }
+      return;
+    }
+    found.push(IDS[n]);
   });
+  return found;
 }
 
 const deciduous = ids("Acer","Quercus","Betula","Populus","Fraxinus","Ulmus","Tilia","Fagus","Salix",
@@ -75,53 +172,219 @@ const deciduous = ids("Acer","Quercus","Betula","Populus","Fraxinus","Ulmus","Ti
   "Liriodendron","Larix","Taxodium","Sorbus","Malus","Amelanchier","Nyssa","Catalpa","Gymnocladus",
   "Ginkgo","Morus","Alnus","Crataegus");
 
+// categorys
+const categories = [
+  { name: "Birds", description: "Feathers, flocks, and the occasional owl." },
+  { name: "Mammals", description: "Furry, fuzzy, and sometimes spiky." },
+  { name: "Herps & Fish", description: "Frogs, salamanders, snakes, turtles, and anything with fins." },
+  { name: "Invertebrates", description: "Six legs, eight legs, no legs, and many legs." },
+  { name: "Plants", description: "Trees, ferns, and everything green." },
+  { name: "Fungi, Lichens & Mosses", description: "The quiet organisms that carry on through winter." },
+  { name: "Winter & Early Spring", description: "Things you can only find while it is still cold, or just thawing." },
+  { name: "MISC", description: "Galls, diseases, invaders, and things that have died." },
+  { name: "Milestones", description: "Keep logging and these will come." },
+];
+
 const achievements = [
+
+  // ---------- Birds ----------
   { name: "Not a Canada Goose", description: "Observe a goose that isn't Branta canadensis.",
-    projectId: P, type: "observations", goal: 1,
-    taxonIds: ids("Anser","Branta"), excludeTaxonIds: ids("Branta canadensis") },
+    category: "Birds",
+    projectId: P, type: "observations", goal: 1, taxonIds: ids("Anser","Branta"), excludeTaxonIds: ids("Branta canadensis") },
   { name: "Bird Brain", description: "Observe 25 species of birds.",
+    category: "Birds",
     projectId: P, type: "species", goal: 25, taxonIds: ids("Aves") },
   { name: "Waterfowl Watcher", description: "Observe 6 waterfowl species.",
+    category: "Birds",
     projectId: P, type: "species", goal: 6, taxonIds: ids("Anatidae") },
+  { name: "Knock on Wood", description: "Observe 3 woodpecker species.",
+    category: "Birds",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Picidae") },
+  { name: "Corvid Collective", description: "Observe 3 crows, ravens, or jays.",
+    category: "Birds",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Corvidae") },
+  { name: "Little Brown Jobs", description: "Observe 4 sparrow-type birds (sparrows, juncos, towhees).",
+    category: "Birds",
+    projectId: P, type: "species", goal: 4, taxonIds: ids("Passerellidae") },
+  { name: "Raptor Rapture", description: "Observe 3 hawks, eagles, falcons, vultures, or ospreys.",
+    category: "Birds",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Accipitridae","Falconidae","Cathartidae","Pandion haliaetus") },
+  { name: "Mergansplaining", description: "Observe 2 species of merganser.",
+    category: "Birds",
+    projectId: P, type: "species", goal: 2, taxonIds: ids("Mergus","Lophodytes") },
+  { name: "Swan Song", description: "Observe 2 species of swan.",
+    category: "Birds",
+    projectId: P, type: "species", goal: 2, taxonIds: ids("Cygnus") },
+  { name: "Hoot Hoot", description: "Observe an owl.",
+    category: "Birds",
+    projectId: P, type: "observations", goal: 1, taxonIds: ids("Strigiformes") },
 
-  { name: "Mammal Maven", description: "Observe 10 mammal species.",
-    projectId: P, type: "species", goal: 10, taxonIds: ids("Mammalia") },
-  { name: "Nut Hoarder", description: "Observe 3 squirrels.",
+  // ---------- Mammals ----------
+  { name: "Mammal Maven", description: "Observe 5 mammal species.",
+    category: "Mammals",
+    projectId: P, type: "species", goal: 5, taxonIds: ids("Mammalia") },
+  { name: "Nut Hoarder", description: "Observe 3 squirrels, chipmunks, or groundhogs.",
+    category: "Mammals",
     projectId: P, type: "species", goal: 3, taxonIds: ids("Sciuridae") },
-  { name: "Carnivore Club", description: "Observe 3 Carnivora.",
-    projectId: P, type: "species", goal: 3, taxonIds: ids("Carnivora") },
+  { name: "Carnivore Club", description: "Observe 2 Carnivora.",
+    category: "Mammals",
+    projectId: P, type: "species", goal: 2, taxonIds: ids("Carnivora") },
   { name: "Oh Deer", description: "Observe a deer.",
+    category: "Mammals",
     projectId: P, type: "observations", goal: 1, taxonIds: ids("Cervidae") },
+  { name: "Night Shift", description: "Observe 2 of: Striped Skunk, Virginia Opossum, Raccoon, Coyote, Porcupine.",
+    category: "Mammals",
+    projectId: P, type: "species", goal: 2, taxonIds: ids("Mephitis mephitis","Didelphis virginiana","Procyon lotor","Canis latrans","Erethizon dorsatum") },
+  { name: "Gnaw Time", description: "Observe 4 rodent species.",
+    category: "Mammals",
+    projectId: P, type: "species", goal: 4, taxonIds: ids("Rodentia") },
 
-  { name: "Amphibian Ambassador", description: "Observe 4 amphibians.",
-    projectId: P, type: "species", goal: 4, taxonIds: ids("Amphibia") },
-  { name: "Ribbit", description: "Observe 3 frogs.",
-    projectId: P, type: "species", goal: 3, taxonIds: ids("Anura") },
+  // ---------- Herps & Fish ----------
+  { name: "Amphibian Ambassador", description: "Observe 3 amphibians.",
+    category: "Herps & Fish",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Amphibia") },
+  { name: "Ribbit", description: "Observe 2 frogs.",
+    category: "Herps & Fish",
+    projectId: P, type: "species", goal: 2, taxonIds: ids("Anura") },
   { name: "Sal", description: "Observe a salamander.",
+    category: "Herps & Fish",
     projectId: P, type: "observations", goal: 1, taxonIds: ids("Caudata") },
-  { name: "Reptile Ranger", description: "Observe 2 reptiles.",
-    projectId: P, type: "species", goal: 2, taxonIds: ids("Reptilia") },
+  { name: "Reptile Ranger", description: "Observe a reptile.",
+    category: "Herps & Fish",
+    projectId: P, type: "species", goal: 1, taxonIds: ids("Reptilia") },
   { name: "Snake!", description: "Observe a snake.",
+    category: "Herps & Fish",
     projectId: P, type: "observations", goal: 1, taxonIds: ids("Serpentes") },
   { name: "Turtle Power", description: "Observe a turtle.",
+    category: "Herps & Fish",
     projectId: P, type: "observations", goal: 1, taxonIds: ids("Testudines") },
+  { name: "Gone Fishin'", description: "Observe a fish.",
+    category: "Herps & Fish",
+    projectId: P, type: "observations", goal: 1, taxonIds: ids("Actinopterygii") },
 
-  { name: "Snow Flea Hunter", description: "Observe a mid-winter Boreus (snow scorpionfly).",
-    projectId: P, type: "observations", goal: 1, taxonIds: ids("Boreidae") },
+  // ---------- Invertebrates ----------
   { name: "Crusty", description: "Observe 4 crustaceans.",
+    category: "Invertebrates",
     projectId: P, type: "species", goal: 4, taxonIds: ids("Crustacea") },
-  { name: "Buzz Buzz", description: "Observe 5 bees/wasps.",
-    projectId: P, type: "species", goal: 5,
-    taxonIds: ids("Hymenoptera"), excludeTaxonIds: ids("Formicidae") },
-  { name: "Moth to a Flame", description: "Observe 2 moths.",
-    projectId: P, type: "species", goal: 2,
-    taxonIds: ids("Lepidoptera"), excludeTaxonIds: ids("Papilionoidea") },
+  { name: "Buzz Buzz", description: "Observe 3 bees or wasps.",
+    category: "Invertebrates",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Hymenoptera"), excludeTaxonIds: ids("Formicidae") },
+  { name: "Moth to a Flame", description: "Observe 3 moths.",
+    category: "Invertebrates",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Lepidoptera"), excludeTaxonIds: ids("Papilionoidea","Hesperiidae") },
+  { name: "Roly-Poly", description: "Observe 3 woodlice.",
+    category: "Invertebrates",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Oniscidea") },
+  { name: "Many Legs", description: "Observe 4 millipedes or centipedes.",
+    category: "Invertebrates",
+    projectId: P, type: "species", goal: 4, taxonIds: ids("Myriapoda") },
+  { name: "Eight Legs", description: "Observe 5 spiders.",
+    category: "Invertebrates",
+    projectId: P, type: "species", goal: 5, taxonIds: ids("Araneae") },
+  { name: "Beetle Mania", description: "Observe 5 beetles.",
+    category: "Invertebrates",
+    projectId: P, type: "species", goal: 5, taxonIds: ids("Coleoptera") },
+  { name: "Antsy", description: "Observe 3 ants.",
+    category: "Invertebrates",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Formicidae") },
+  { name: "Slow Lane", description: "Observe 4 snails, slugs, or other molluscs.",
+    category: "Invertebrates",
+    projectId: P, type: "species", goal: 4, taxonIds: ids("Mollusca") },
+  { name: "Dragon Dip", description: "Observe a dragonfly or damselfly.",
+    category: "Invertebrates",
+    projectId: P, type: "observations", goal: 1, taxonIds: ids("Odonata") },
 
+  // ---------- Plants ----------
   { name: "Needle Nerd", description: "Observe 6 conifers.",
+    category: "Plants",
     projectId: P, type: "species", goal: 6, taxonIds: ids("Pinopsida") },
   { name: "Leaf Peeper", description: "Observe 6 deciduous trees.",
+    category: "Plants",
     projectId: P, type: "species", goal: 6, taxonIds: deciduous },
+  { name: "Maple Madness", description: "Observe 4 species of maple.",
+    category: "Plants",
+    projectId: P, type: "species", goal: 4, taxonIds: ids("Acer") },
+  { name: "Fern-tastic", description: "Observe 3 ferns.",
+    category: "Plants",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Polypodiopsida") },
 
+  // ---------- Fungi, Lichens & Mosses ----------
+  { name: "Lichen Love", description: "Observe 5 lichens.",
+    category: "Fungi, Lichens & Mosses",
+    projectId: P, type: "species", goal: 5, taxonIds: ids("Lecanoromycetes","Arthoniomycetes") },
+  { name: "Moss Boss", description: "Observe 5 mosses or liverworts.",
+    category: "Fungi, Lichens & Mosses",
+    projectId: P, type: "species", goal: 5, taxonIds: ids("Bryophyta","Marchantiophyta") },
+  { name: "Fungus Among Us", description: "Observe 5 fungi (not counting lichens).",
+    category: "Fungi, Lichens & Mosses",
+    projectId: P, type: "species", goal: 5, taxonIds: ids("Fungi"), excludeTaxonIds: ids("Lecanoromycetes","Arthoniomycetes") },
+  { name: "Shelf Life", description: "Observe 3 bracket fungi (polypores).",
+    category: "Fungi, Lichens & Mosses",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Polyporales","Hymenochaetales") },
+  { name: "Slime Time", description: "Observe a slime mold.",
+    category: "Fungi, Lichens & Mosses",
+    projectId: P, type: "observations", goal: 1, taxonIds: ids("Myxogastria") },
+
+  // ---------- Winter & Early Spring ----------
+  { name: "Scorpion in the Snow", description: "Observe a mid-winter Boreus (snow scorpionfly).",
+    category: "Winter & Early Spring",
+    projectId: P, type: "observations", goal: 1, taxonIds: ids("Boreidae") },
+  { name: "Winter Wonders", description: "Observe 3 of: a snow scorpionfly, Winter Firefly, American Winter Ant, or a winter stonefly (Allocapnia).",
+    category: "Winter & Early Spring",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Boreidae","Photinus corruscus","Prenolepis imparis","Allocapnia") },
+  { name: "Snow Flea Circus", description: "Observe 3 species of springtail (snow fleas).",
+    category: "Winter & Early Spring",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Collembola") },
+  { name: "Fuzzy Forecast", description: "Observe a woolly bear (Isabella Tiger Moth caterpillar).",
+    category: "Winter & Early Spring",
+    projectId: P, type: "observations", goal: 1, taxonIds: ids("Pyrrharctia isabella") },
+  { name: "Vernal Pool Party", description: "Observe 2 of: Wood Frog, Spring Peeper, Knobbedlip Fairy Shrimp, or a mole salamander.",
+    category: "Winter & Early Spring",
+    projectId: P, type: "species", goal: 2, taxonIds: ids("Lithobates sylvaticus","Pseudacris crucifer","Eubranchipus bundyi","Ambystoma") },
+  { name: "Signs of Spring", description: "Observe 5 returning migrants: robin, Red-winged Blackbird, grackle, cowbird, Killdeer, phoebe, woodcock, Sandhill Crane, Turkey Vulture.",
+    category: "Winter & Early Spring",
+    projectId: P, type: "species", goal: 5, taxonIds: ids("Turdus migratorius","Agelaius phoeniceus","Quiscalus quiscula","Molothrus ater","Charadrius vociferus","Sayornis phoebe","Scolopax minor","Antigone canadensis","Cathartes aura") },
+  { name: "Snowdrop Alert", description: "Observe 3 early bloomers: snowdrops, crocuses, scilla, corydalis, coltsfoot, or purple deadnettle.",
+    category: "Winter & Early Spring",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Galanthus","Crocus","Scilla","Corydalis","Tussilago farfara","Lamium purpureum") },
+  { name: "Shadow Seeker", description: "Observe a groundhog.",
+    category: "Winter & Early Spring",
+    projectId: P, type: "observations", goal: 1, taxonIds: ids("Marmota monax") },
+
+  // ---------- MISC ----------
   { name: "Death Becomes You", description: "Observe 5 dead things.",
-    projectId: P, type: "observations", goal: 5, annotation: IDS._dead }
+    category: "MISC",
+    projectId: P, type: "observations", goal: 5, annotation: IDS._dead },
+  { name: "Gall Pal", description: "Observe 3 different gall-makers.",
+    category: "MISC",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Eurosta solidaginis","Aceria fraxiniflora","Neuroterus saltarius","Rhopalomyia solidaginis","Urophora cardui","Hamamelistes spinosus","Pemphigus populitransversus","Rabdophaga rigidae","Rabdophaga salicisbrassicoides","Adelges abietis") },
+  { name: "Tree Doctor", description: "Observe 3 tree diseases or pests: Black Tar Spot, Black Knot, Beech Scale, Beech Bark Canker, Emerald Ash Borer.",
+    category: "MISC",
+    projectId: P, type: "species", goal: 3, taxonIds: ids("Rhytisma acerinum","Apiosporina morbosa","Cryptococcus fagisuga","Neonectria faginata","Agrilus planipennis") },
+  { name: "Invader Inspector", description: "Observe 5 invasive species (Phragmites, Garlic Mustard, Buckthorn, Purple Loosestrife, Japanese Barberry, Zebra Mussel, Asian Lady Beetle, and more).",
+    category: "MISC",
+    projectId: P, type: "species", goal: 5, taxonIds: ids("Phragmites australis","Alliaria petiolata","Rhamnus cathartica","Lythrum salicaria","Berberis thunbergii","Dreissena polymorpha","Harmonia axyridis","Mantis religiosa","Lymantria dispar","Popillia japonica","Halyomorpha halys") },
+
+  // ---------- Milestones ----------
+  { name: "Getting Started", description: "Log 25 observations.",
+    category: "Milestones",
+    projectId: P, type: "observations", goal: 25 },
+  { name: "Centurion", description: "Log 100 observations.",
+    category: "Milestones",
+    projectId: P, type: "observations", goal: 100 },
+  { name: "Naturalist Nonstop", description: "Log 250 observations.",
+    category: "Milestones",
+    projectId: P, type: "observations", goal: 250 },
+  { name: "Species Sampler", description: "Observe 25 different species.",
+    category: "Milestones",
+    projectId: P, type: "species", goal: 25 },
+  { name: "Biodiversity Buff", description: "Observe 75 different species.",
+    category: "Milestones",
+    projectId: P, type: "species", goal: 75 },
+  { name: "Species Savant", description: "Observe 150 different species.",
+    category: "Milestones",
+    projectId: P, type: "species", goal: 150 },
+  { name: "Verified", description: "Get 20 research-grade observations.",
+    category: "Milestones",
+    projectId: P, type: "observations", goal: 20, researchGrade: true },
 ];
