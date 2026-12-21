@@ -174,15 +174,15 @@ const deciduous = ids("Acer","Quercus","Betula","Populus","Fraxinus","Ulmus","Ti
 
 // categorys
 const categories = [
-  { name: "Birds", description: "Feathers, flocks, and the occasional owl." },
-  { name: "Mammals", description: "Furry, fuzzy, and sometimes spiky." },
-  { name: "Herps & Fish", description: "Frogs, salamanders, snakes, turtles, and anything with fins." },
-  { name: "Invertebrates", description: "Six legs, eight legs, no legs, and many legs." },
-  { name: "Plants", description: "Trees, ferns, and everything green." },
-  { name: "Fungi, Lichens & Mosses", description: "The quiet organisms that carry on through winter." },
-  { name: "Winter & Early Spring", description: "Things you can only find while it is still cold, or just thawing." },
-  { name: "MISC", description: "Galls, diseases, invaders, and things that have died." },
-  { name: "Milestones", description: "Keep logging and these will come." },
+  { name: "Birds", description: "For ave enthusiasts and tiwtchers" },
+  { name: "Mammals", description: "Me, you, your dog, and my cats :3." },
+  { name: "Herps & Fish", description: "Frogs, salamanders, snakes, turtles, and anything with fins(should have just made a single catagory, FISH!)" },
+  { name: "Invertebrates", description: "They put their skeleton on the wrong way" },
+  { name: "Plants", description: "Sunlight🤤" },
+  { name: "Fungi, Lichens & Mosses", description: "Where the gnomes live" },
+  { name: "Winter & Early Spring", description: "KILL DESTROY." },
+  { name: "MISC", description: "None of the above!" },
+  { name: "Milestones", description: "touch some grass" },
 ];
 
 const achievements = [
@@ -203,19 +203,19 @@ const achievements = [
   { name: "Corvid Collective", description: "Observe 3 crows, ravens, or jays.",
     category: "Birds",
     projectId: P, type: "species", goal: 3, taxonIds: ids("Corvidae") },
-  { name: "Little Brown Jobs", description: "Observe 4 sparrow-type birds (sparrows, juncos, towhees).",
+  { name: "Little Brown Jobbies", description: "Observe 4 little brown sparrow-type birds (sparrows, juncos, towhees).",
     category: "Birds",
     projectId: P, type: "species", goal: 4, taxonIds: ids("Passerellidae") },
-  { name: "Raptor Rapture", description: "Observe 3 hawks, eagles, falcons, vultures, or ospreys.",
+  { name: "Birds of Prey", description: "Observe 3 hawks, eagles, falcons, vultures, or ospreys.",
     category: "Birds",
     projectId: P, type: "species", goal: 3, taxonIds: ids("Accipitridae","Falconidae","Cathartidae","Pandion haliaetus") },
-  { name: "Mergansplaining", description: "Observe 2 species of merganser.",
+  { name: "mergmaxxing", description: "Observe 2 species of merganser.",
     category: "Birds",
     projectId: P, type: "species", goal: 2, taxonIds: ids("Mergus","Lophodytes") },
   { name: "Swan Song", description: "Observe 2 species of swan.",
     category: "Birds",
     projectId: P, type: "species", goal: 2, taxonIds: ids("Cygnus") },
-  { name: "Hoot Hoot", description: "Observe an owl.",
+  { name: "Hoothoot", description: "Observe an owl.",
     category: "Birds",
     projectId: P, type: "observations", goal: 1, taxonIds: ids("Strigiformes") },
 
