@@ -150,10 +150,7 @@ const IDS = {
 const siteTitle = "WLC BioBlitz Achievements";
 const P = "wlc-f26-bioblitz";  //  CHANGE TO NEW PROJECT  DO NOT FORGET
 
-// Names of taxa that still have an ID of missing
-const missingIds = [];
-
-// names into id
+// names to id
 function ids() {
   const found = [];
   Array.prototype.forEach.call(arguments, function (n) {
