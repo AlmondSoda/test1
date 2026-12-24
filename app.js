@@ -1,7 +1,6 @@
 const apiUrl = "https://api.inaturalist.org/v1";
 
-// With 60+ achievements there are 60+ requests per lookup, and iNaturalist asks apps to stay
-// at roughly one request per second. Raise these if it feels slow, lower them if you see rate-limit errors.
+//1 request per second
 const MAX_AT_ONCE = 2;          // how many requests run at the same time
 const DELAY_BETWEEN_MS = 700;   // pause after each request
 
@@ -9,6 +8,7 @@ const form = document.getElementById("user-form");
 const input = document.getElementById("username");
 const message = document.getElementById("message");
 const results = document.getElementById("results");
+const afterNote = document.getElementById("after-note");
 
 document.getElementById("site-title").textContent = siteTitle;
 document.title = siteTitle;
@@ -123,7 +123,7 @@ function makeCard(achievement, count, done) {
 }
 
 // One titled section holding all the cards for a category
-function makeCategory(name, description, items) {
+function makeCategory(name, description, items, image) {
   const earned = items.filter(function (item) { return item.done; }).length;
 
   const section = document.createElement("section");
@@ -131,6 +131,17 @@ function makeCategory(name, description, items) {
 
   const head = document.createElement("div");
   head.className = "category-head";
+
+  if (image) {
+    const picture = document.createElement("img");
+    picture.className = "category-image";
+    picture.src = image;
+    picture.alt = "";
+    // if the file is missing, just remove the broken image
+    picture.onerror = function () { picture.remove(); };
+    head.appendChild(picture);
+  }
+
   const title = document.createElement("h2");
   title.textContent = name;
   const tally = document.createElement("span");
@@ -158,6 +169,7 @@ function makeCategory(name, description, items) {
 
 async function showAchievements(username) {
   results.innerHTML = "";
+  afterNote.hidden = true;   // hide the note until the achievements are showing
 
   // achievements.js lists any taxa that still have an ID of 0
   if (missingIds.length) {
@@ -212,10 +224,11 @@ async function showAchievements(username) {
         return;
       }
       const info = categories.find(function (c) { return c.name === name; });
-      results.appendChild(makeCategory(name, info ? info.description : "", groups[name]));
+      results.appendChild(makeCategory(name, info ? info.description : "", groups[name], info ? info.image : ""));
     });
 
     message.textContent = user.login + " has completed " + completed + " of " + achievements.length + " achievements.";
+    afterNote.hidden = false;
   } catch (error) {
     console.log(error);
     message.textContent = "Something went wrong: " + error.message;
