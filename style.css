@@ -197,3 +197,48 @@ footer {
   content: " \2713";
   color: #b8860b;
 }
+
+/* category pictures */
+.category-head {
+  align-items: center;
+}
+
+.category-head h2 {
+  flex: 1;
+}
+
+.category-image {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #1d4d36;
+}
+
+.category.complete .category-image {
+  border-color: #f2c94c;
+}
+
+/* note shown under the achievements */
+.note {
+  background: #fff;
+  border-left: 6px solid #f2c94c;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-top: 8px;
+}
+
+.note[hidden] {
+  display: none;
+}
+
+.note h2 {
+  margin: 0 0 6px;
+  font-family: Georgia, serif;
+  font-size: 1.2rem;
+  color: #1d4d36;
+}
+
+.note p {
+  margin: 0;
+}
