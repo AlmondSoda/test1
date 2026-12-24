@@ -150,6 +150,9 @@ const IDS = {
 const siteTitle = "WLC BioBlitz Achievements";
 const P = "wlc-f26-bioblitz";  //  CHANGE TO NEW PROJECT  DO NOT FORGET
 
+// Names of taxa that still have an ID of 0. app.js shows these instead of the achievements until they are filled in.
+const missingIds = [];
+
 // names to id
 function ids() {
   const found = [];
@@ -170,16 +173,17 @@ const deciduous = ids("Acer","Quercus","Betula","Populus","Fraxinus","Ulmus","Ti
   "Ginkgo","Morus","Alnus","Crataegus");
 
 // categorys
+// Each `image` is a file in your images folder. Names are case-sensitive, so they must match exactly.
 const categories = [
-  { name: "Birds", description: "For ave enthusiasts and twitchers" },
-  { name: "Mammals", description: "Me, you, your dog, and my cats :3." },
-  { name: "Herps & Fish", description: "Frogs, salamanders, snakes, turtles, and anything with fins(should have just made a single catagory, FISH!)" },
-  { name: "Invertebrates", description: "They put their skeletons on the wrong way" },
-  { name: "Plants", description: "Sunlight🤤" },
-  { name: "Fungi, Lichens & Mosses", description: "Where the gnomes live" },
-  { name: "Winter & Early Spring", description: "KILL DESTROY." },
-  { name: "MISC", description: "None of the above!" },
-  { name: "Milestones", description: "touch some grass" },
+  { name: "Birds", description: "For ave enthusiasts and twitchers", image: "images/birds.png" },
+  { name: "Mammals", description: "Me, you, your dog, and my cats :3.", image: "images/mammals.png" },
+  { name: "Herps & Fish", description: "Frogs, salamanders, snakes, turtles, and anything with fins(should have just made a single catagory, FISH!)", image: "images/herps-fish.png" },
+  { name: "Invertebrates", description: "They put their skeletons on the wrong way", image: "images/invertebrates.png" },
+  { name: "Plants", description: "Sunlight🤤", image: "images/plants.png" },
+  { name: "Fungi, Lichens & Mosses", description: "Where the gnomes live", image: "images/fungi-lichens-mosses.png" },
+  { name: "Winter & Early Spring", description: "KILL DESTROY.", image: "images/winter-early-spring.png" },
+  { name: "MISC", description: "None of the above!", image: "images/misc.png" },
+  { name: "Milestones", description: "touch some grass", image: "images/milestones.png" },
 ];
 
 const achievements = [
